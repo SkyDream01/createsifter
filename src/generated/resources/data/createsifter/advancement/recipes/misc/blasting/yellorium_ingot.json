@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:blasting/yellorium_ingot"
+        "recipes": "createsifter:blasting/yellorium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

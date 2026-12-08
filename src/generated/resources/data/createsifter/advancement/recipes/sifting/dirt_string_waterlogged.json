@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/dirt_string_waterlogged"
+        "recipes": "createsifter:sifting/dirt_string_waterlogged"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

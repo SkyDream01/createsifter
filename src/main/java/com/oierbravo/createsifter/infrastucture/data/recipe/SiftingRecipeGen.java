@@ -1,43 +1,28 @@
 package com.oierbravo.createsifter.infrastucture.data.recipe;
 
-import com.oierbravo.createsifter.content.contraptions.components.sifter.recipe.SiftingRecipe;
 import com.oierbravo.createsifter.content.contraptions.components.sifter.recipe.SiftingRecipeBuilder;
 import com.oierbravo.createsifter.register.ModBlocks;
 import com.oierbravo.createsifter.register.ModItems;
-import com.oierbravo.mechanicals.foundation.data.AbstractMechanicalRecipeGenerator;
 import com.simibubi.create.AllItems;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
+public class SiftingRecipeGen {
+    protected final HolderGetter<Item> items;
 
-import static com.oierbravo.createsifter.ModConstants.MODID;
-
-public class SiftingRecipeGen extends AbstractMechanicalRecipeGenerator<SiftingRecipeBuilder> {
-
-    public SiftingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String namespace, String recipeTypeId, Supplier<SiftingRecipeBuilder> builderSupplier, String displayName) {
-        super(output, registries, namespace, recipeTypeId, builderSupplier,displayName);
+    public SiftingRecipeGen(HolderGetter<Item> items) {
+        this.items = items;
     }
 
-    public SiftingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        this(output, registries,
-                MODID,
-                SiftingRecipe.Type.ID,
-                SiftingRecipeBuilder::new,
-                "Sifting recipes"
-                );
-    }
-
-    @Override
-    protected void buildRecipes(@NotNull RecipeOutput recipeOutput) {
+    public void buildRecipes(RecipeOutput recipeOutput) {
         createAndesite("gravel").require(Blocks.GRAVEL)
-                .output(.3f, AllItems.COPPER_NUGGET::get,1)
+                .output(.3f, Identifier.fromNamespaceAndPath("create", "copper_nugget"),1)
                 .output(.4f, AllItems.ZINC_NUGGET::get,1)
                 .output(.4f, Items.IRON_NUGGET,1)
                 .output(.2f, Items.GOLD_NUGGET,1)
@@ -254,77 +239,44 @@ public class SiftingRecipeGen extends AbstractMechanicalRecipeGenerator<SiftingR
 
 
     }
-    public SiftingRecipeBuilder createString(String name){
+    protected SiftingRecipeBuilder createString(String name) {
         return createString(name, false);
     }
-    public SiftingRecipeBuilder createString(String name, boolean waterlogged){
-        SiftingRecipeBuilder builder = create(generateRecipeName(name, "string", waterlogged))
-                .requiredMesh(ModItems.STRING_MESH);
-        if(waterlogged)
-            return builder.isWaterlogged();
-        return builder;
 
+    protected SiftingRecipeBuilder createString(String name, boolean waterlogged) {
+        return create(name, "string", ModItems.STRING_MESH, waterlogged);
     }
 
-    public SiftingRecipeBuilder createAndesite(String name){
+    protected SiftingRecipeBuilder createAndesite(String name) {
         return createAndesite(name, false);
     }
-    public SiftingRecipeBuilder createAndesite(String name, boolean waterlogged){
-        SiftingRecipeBuilder builder = create(generateRecipeName(name, "andesite", waterlogged))
-                .requiredMesh(ModItems.ANDESITE_MESH);
-        if(waterlogged)
-            return builder.isWaterlogged();
-        return builder;
 
+    protected SiftingRecipeBuilder createAndesite(String name, boolean waterlogged) {
+        return create(name, "andesite", ModItems.ANDESITE_MESH, waterlogged);
     }
 
-    public SiftingRecipeBuilder createBrass(String name){
+    protected SiftingRecipeBuilder createBrass(String name) {
         return createBrass(name, false);
     }
-    public SiftingRecipeBuilder createBrass(String name, boolean waterlogged){
-        SiftingRecipeBuilder builder = create(generateRecipeName(name, "brass", waterlogged))
-                .requiredMesh(ModItems.BRASS_MESH);
-        if(waterlogged)
-            builder.isWaterlogged();
-        return builder;
 
+    protected SiftingRecipeBuilder createBrass(String name, boolean waterlogged) {
+        return create(name, "brass", ModItems.BRASS_MESH, waterlogged);
     }
 
-    public SiftingRecipeBuilder createSturdy(String name){
-        return createSturdy(name, false);
-    }
-    public SiftingRecipeBuilder createSturdy(String name, boolean waterlogged){
-        SiftingRecipeBuilder builder = create(generateRecipeName(name, "sturdy", waterlogged))
-                .requiredMesh(ModItems.STURDY_MESH);
-        if(waterlogged)
-            builder.isWaterlogged();
-        return builder;
-    }
-    public SiftingRecipeBuilder createAdvancedBrass(String name){
-        return createAdvancedBrass(name, false);
-    }
-    public SiftingRecipeBuilder createAdvancedBrass(String name, boolean waterlogged){
-        SiftingRecipeBuilder builder = create(generateRecipeName(name, "advanced_brass", waterlogged))
-                .requiredMesh(ModItems.ADVANCED_BRASS_MESH);
-        if(waterlogged)
-            builder.isWaterlogged();
-        return builder;
+    protected SiftingRecipeBuilder createSturdy(String name) {
+        return create(name, "sturdy", ModItems.STURDY_MESH, false);
     }
 
-    public SiftingRecipeBuilder createAdvancedSturdy(String name){
-        return createAdvancedSturdy(name, false);
+    protected SiftingRecipeBuilder createAdvancedBrass(String name) {
+        return create(name, "advanced_brass", ModItems.ADVANCED_BRASS_MESH, false);
     }
-    public SiftingRecipeBuilder createAdvancedSturdy(String name, boolean waterlogged){
-        SiftingRecipeBuilder builder = create(generateRecipeName(name, "advance_sturdy", waterlogged))
-                .requiredMesh(ModItems.ADVANCED_STURDY_MESH);
-        if(waterlogged)
-            builder.isWaterlogged();
-        return builder;
+
+    protected SiftingRecipeBuilder createAdvancedSturdy(String name) {
+        return create(name, "advance_sturdy", ModItems.ADVANCED_STURDY_MESH, false);
     }
-    private String generateRecipeName(String baseName, String mesh, boolean waterlogged){
-        String id = baseName + "_" + mesh;
-        if(waterlogged)
-            id += "_waterlogged";
-        return id;
+
+    private SiftingRecipeBuilder create(String name, String tier, ItemLike mesh, boolean waterlogged) {
+        return new SiftingRecipeBuilder(items, name + "_" + tier + (waterlogged ? "_waterlogged" : ""))
+                .requiredMesh(mesh).waterlogged(waterlogged);
     }
 }

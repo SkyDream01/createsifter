@@ -1,0 +1,14 @@
+modLoader = "javafml"
+loaderVersion = "[0,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "createsifter_gametest"
+version = "1"
+displayName = "Create Sifter GameTests"
+
+[[dependencies.createsifter_gametest]]
+modId = "createsifter"
+type = "required"
+ordering = "AFTER"
+side = "BOTH"

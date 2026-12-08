@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/crushed_end_stone_advance_sturdy"
+        "recipes": "createsifter:sifting/crushed_end_stone_advance_sturdy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

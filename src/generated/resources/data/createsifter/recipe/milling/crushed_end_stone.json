@@ -1,9 +1,7 @@
 {
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "minecraft:end_stone"
-    }
+    "minecraft:end_stone"
   ],
   "processing_time": 500,
   "results": [

@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "createsifter:raw_osmium_piece"
-    },
-    {
-      "item": "createsifter:raw_osmium_piece"
-    },
-    {
-      "item": "createsifter:raw_osmium_piece"
-    },
-    {
-      "item": "createsifter:raw_osmium_piece"
-    }
+    "createsifter:raw_osmium_piece",
+    "createsifter:raw_osmium_piece",
+    "createsifter:raw_osmium_piece",
+    "createsifter:raw_osmium_piece"
   ],
   "result": {
     "count": 1,

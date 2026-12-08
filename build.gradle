@@ -1,293 +1,240 @@
 plugins {
-    id "idea"
-    id "net.neoforged.moddev" version "2.0.74"
-    id "dev.ithundxr.silk" version "0.11.15"
-    id "me.modmuss50.mod-publish-plugin" version "0.8.3"
-    id "maven-publish"
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'maven-publish'
+    id 'me.modmuss50.mod-publish-plugin' version '1.1.0'
 }
 
-apply from: "./gradle/java.gradle"
-apply from: "gradle/property_loader.gradle"
+apply from: 'gradle/property_loader.gradle'
+apply from: 'gradle/java.gradle'
 
 group = "com.${mod_author}.${mod_id}"
 version = "${minecraft_version}-${mod_version}"
-archivesBaseName = mod_id
+base.archivesName = mod_id
 
-idea {
-    module {
-        downloadJavadoc = true
-        downloadSources = true
+def createLibs = providers.gradleProperty('create_adapted_libs').get()
+def createJar = file("${createLibs}/${create_adapted_jar}")
+if (!createJar.isFile()) {
+    throw new GradleException("Missing Create: Adapted JAR: ${createJar}")
+}
+
+// Resolve the exact API versions packaged in the local Create JAR for javac.
+// NeoForge loads those same nested libraries from Create at runtime.
+def createLibraryDirectory = layout.buildDirectory.dir('create-libraries')
+def createLibraries = tasks.register('extractCreateLibraries') {
+    inputs.file(createJar)
+    outputs.dir(createLibraryDirectory)
+    doLast {
+        // Read only the nested libraries. The local bundle may contain other
+        // entries whose names cannot be extracted onto a Windows filesystem.
+        def destination = createLibraryDirectory.get().asFile
+        def extracted = [] as Set
+        new java.util.zip.ZipFile(createJar).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.name ==~ /META-INF\/jarjar\/[A-Za-z0-9._+\-]+\.jar/) {
+                    def name = entry.name.substring('META-INF/jarjar/'.length())
+                    extracted.add(name)
+                    new File(destination, name).withOutputStream { output ->
+                        zip.getInputStream(entry).withCloseable { input -> output << input }
+                    }
+                }
+            }
+        }
+        destination.listFiles().findAll { it.name.endsWith('.jar') && !extracted.contains(it.name) }.each { it.delete() }
     }
 }
+
+def gameTest = sourceSets.create('gameTest')
+def kubeJsTestRuntime = providers.gradleProperty('kubejs_runtime_dir')
+def gameTestDirectory = layout.buildDirectory.dir(kubeJsTestRuntime.isPresent() ? 'gameTestKubeJs' : 'gameTestServer')
+
+def stageGameTestMods = tasks.register('stageGameTestMods', Sync) {
+    from(createJar, tasks.named('jar'))
+    if (kubeJsTestRuntime.isPresent())
+        from(fileTree(kubeJsTestRuntime.get()) { include '*.jar' })
+    into gameTestDirectory.map { it.dir('mods') }
+}
+
+def stageKubeJsTestScripts = tasks.register('stageKubeJsTestScripts', Sync) {
+    from 'src/gameTest/kubejs'
+    into gameTestDirectory.map { it.dir('kubejs') }
+}
+
+def stageDevCreate = { String taskName, File directory ->
+    tasks.register(taskName, Copy) {
+        from createJar
+        into new File(directory, 'mods')
+    }
+}
+def devClientDirectory = file('run/client')
+def devServerDirectory = file('run/server')
+def stageClientCreate = stageDevCreate('stageClientCreate', devClientDirectory)
+def stageServerCreate = stageDevCreate('stageServerCreate', devServerDirectory)
+
 neoForge {
-    version = project.neo_version
-
-    // TODO - Try turning this on later
-    validateAccessTransformers = false
-
-    if (file('src/main/resources/META-INF/accesstransformer.cfg').exists()) {
-        accessTransformers.from "src/main/resources/META-INF/accesstransformer.cfg"
+    enable {
+        version = neo_version
+        disableRecompilation = true
     }
-
-    parchment {
-        minecraftVersion = minecraft_version
-        mappingsVersion = parchment_version
-    }
+    addModdingDependenciesTo(gameTest)
     mods {
-        "$mod_id" {
+        "${mod_id}" {
             sourceSet sourceSets.main
+        }
+        createsifter_gametest {
+            sourceSet gameTest
         }
     }
     runs {
-        // applies to all the run configs below
-        configureEach {
-            systemProperty 'forge.logging.markers', ''
-            systemProperty 'forge.logging.console.level', 'info'
-            jvmArguments = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+AllowEnhancedClassRedefinition"]
-
-            systemProperty 'mixin.debug.export', 'true'
-            systemProperty 'mixin.debug.verbose', 'true'
-        }
-
         client {
             client()
-            gameDirectory = project.file('run')
+            loadedMods.set([mods.getByName(mod_id)])
+            gameDirectory = devClientDirectory
+            taskBefore(stageClientCreate)
         }
-
         server {
             server()
-
-            gameDirectory = project.file('run/server')
+            loadedMods.set([mods.getByName(mod_id)])
+            gameDirectory = devServerDirectory
+            taskBefore(stageServerCreate)
+            programArgument '--nogui'
         }
-
         data {
-            data()
-
-            gameDirectory = project.file('run')
-            systemProperty 'forge.logging.markers', 'REGISTRIES,REGISTRYDUMP'
-            systemProperty 'forge.logging.console.level', 'debug'
-            programArguments.addAll("--mod", mod_id as String, "--all", "--output", file("src/generated/resources/").getAbsolutePath(), "--existing", file("src/main/resources").getAbsolutePath())
+            type = 'serverData'
+            loadedMods.set([mods.getByName(mod_id)])
+            gameDirectory = devServerDirectory
+            taskBefore(stageServerCreate)
+            programArguments.addAll('--mod', mod_id, '--all', '--output', layout.buildDirectory.dir('generated/serverData').get().asFile.absolutePath)
         }
-
+        clientData {
+            type = 'clientData'
+            loadedMods.set([mods.getByName(mod_id)])
+            gameDirectory = devClientDirectory
+            taskBefore(stageClientCreate)
+            programArguments.addAll('--mod', mod_id, '--all', '--output', layout.buildDirectory.dir('generated/clientData').get().asFile.absolutePath)
+        }
         gameTestServer {
-            type = "gameTestServer"
-
-            gameDirectory = project.file('run/gametest')
-            // setForceExit false <- FIXME 1.20
+            type = 'gameTestServer'
+            sourceSet.set(gameTest)
+            loadedMods.set([mods.getByName('createsifter_gametest')])
+            gameDirectory.set(gameTestDirectory)
+            taskBefore(stageGameTestMods)
+            if (kubeJsTestRuntime.isPresent())
+                taskBefore(stageKubeJsTestScripts)
+            programArguments.addAll('--tests', "${mod_id}:*", '--report', 'createsifter-gametest-report.xml')
         }
-    }
-}
-
-sourceSets.main {
-    java {
-        if (!kubejs_enabled.toBoolean()) {
-            exclude 'com/oierbravo/' + mod_id + '/compat/kubejs/**'
-        }
-        if (!recipe_viewer.equals("jei")) {
-            exclude 'com/oierbravo/' + mod_id + '/compat/jei/**'
-        }
-        if (!recipe_viewer.equals("emi")) {
-            exclude 'com/oierbravo/' + mod_id + '/compat/emi/**'
-        }
-    }
-    resources {
-        srcDir 'src/generated/resources'
-        exclude '.cache/'
     }
 }
 
 repositories {
-    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
-    maven { url = "https://mvn.devos.one/snapshots" } // Registrate
-    maven { url = "https://maven.blamejared.com" } // JEI, Vazkii's Mods
-
+    maven { url = 'https://maven.blamejared.com' }
     maven {
-        // location of the maven for Curios API
-        url = "https://maven.theillusivec4.top/"
+        url = 'https://maven.latvian.dev/releases'
+        content { includeGroup 'dev.latvian.mods' }
     }
     maven {
-        // location of maven for CC: Tweaked
-        name = "squiddev"
-        url = "https://squiddev.cc/maven/"
-    }
-    maven {
-        name = "fosil"
-        url = "https://maven.fosil.eu/releases"
-    }
-    maven {
-        url = 'https://www.cursemaven.com'
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
-        content {
-            includeGroup "maven.modrinth"
-        }
-    }
-    maven {
-        url "https://maven.latvian.dev/releases"
-        content {
-            includeGroup "dev.latvian.mods"
-            includeGroup "dev.latvian.apps"
-        }
-    }
-    maven {
-        url 'https://jitpack.io'
-        content {
-            includeGroup "com.github.rtyley"
-        }
-    }
-    maven {
-        url "https://maven.architectury.dev/"
-        content {
-            includeGroup "dev.architectury"
-        }
-    }
-    maven {
-        name = "TerraformersMC"
-        url = "https://maven.terraformersmc.com/"
-    }
-    mavenLocal()
-    flatDir {
-        dirs 'libs'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
     }
 }
 
 dependencies {
-    implementation 'org.jetbrains:annotations:22.0.0'
-
-    implementation("com.oierbravo.mechanicals:Mechanicals:${minecraft_version}-${mechanicals}")
-
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
-    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
-    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
-    implementation("com.tterrag.registrate:Registrate:${registrate_version}")
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
-
-
-    compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}+${curios_minecraft_version}:api")
-    runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}+${curios_minecraft_version}")
-
-    if (kubejs_enabled.toBoolean()) {
-        api("dev.latvian.mods:kubejs-neoforge:$kubejs_version")
-        interfaceInjectionData("dev.latvian.mods:kubejs-neoforge:$kubejs_version") // optional
+    compileOnly files(createJar)
+    gameTestCompileOnly files(sourceSets.main.output, createJar)
+    def createApis = files(createLibraryDirectory.map { fileTree(it) { include '*.jar' } }).builtBy(createLibraries)
+    compileOnly createApis
+    gameTestCompileOnly createApis
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly "maven.modrinth:pf-emi:${emi_version}"
+    // Only the add-on API is used here. A 26.3 KubeJS runtime is installed separately.
+    if (providers.gradleProperty('kubejs_jar').isPresent()) {
+        compileOnly files(providers.gradleProperty('kubejs_jar').get())
+    } else {
+        compileOnly("dev.latvian.mods:kubejs-neoforge:${kubejs_api_version}") { transitive = false }
     }
+    compileOnly("dev.latvian.mods:rhino:${rhino_version}") { transitive = false }
+}
 
-    if(recipe_viewer.equals("jei")){
-        implementation("mezz.jei:jei-${jei_minecraft_version}-neoforge:${jei_version}")
-    } else if(recipe_viewer.equals("emi")){
-        compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
-        runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
+sourceSets.main {
+    resources {
+        srcDir 'src/generated/resources'
+        exclude '.cache/**'
     }
-
-    implementation("curse.maven:jade-324717:${jade_id}")
-   // implementation("curse.maven:kubejs-tweaks-1306367:6934294")
-
-
-    /*implementation("curse.maven:enderio-64578:6307311")
-    runtimeOnly("curse.maven:guideme-1173950:6331224")
-    runtimeOnly("curse.maven:actually-additions-228404:6329770")
-    //runtimeOnly("curse.maven:ars-nouveau-401955:6333245")
-    runtimeOnly("curse.maven:geckolib-388172:6304958")
-    runtimeOnly("curse.maven:applied-energistics-2-223794:6225422")
-
-    implementation("curse.maven:extreme-reactors-250277:6648747")
-    implementation("curse.maven:zerocore-247921:6648746")
-
-
-    runtimeOnly("curse.maven:flux-networks-248020:6089446")
-    runtimeOnly("curse.maven:farmers-delight-398521:6597295")*/
-    //runtimeOnly("curse.maven:ex-deorum-901420:6162365")
-
 }
 
 processResources {
-    def buildProps = project.properties.clone()
-
-    // Replaces FML's magic file.jarVersion string with the correct version at build time.
-    buildProps.put('file', [jarVersion: project.version])
-
-    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
-        expand buildProps
+    def metadata = [
+        mod_id: mod_id,
+        neo_version_range: neo_version_range,
+        minecraft_version_range: minecraft_version_range,
+        create_version_range: create_version_range
+    ]
+    inputs.properties(metadata)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(metadata + [file: [jarVersion: project.version]])
     }
-}
-
-compileJava {
-    options.compilerArgs = ['-Xdiags:verbose']
+    exclude 'META-INF/accesstransformer.cfg'
 }
 
 jar {
     from('LICENSE') {
-        rename { "${it}_${archivesBaseName}" }
-    }
-
-}
-
-publishMods {
-    file = jar.archiveFile
-    changelog = rootProject.file("changes/${minecraft_version}-${mod_version}.md").text
-    type = BETA
-    version = "$minecraft_version-$mod_version"
-    displayName = "$mod_name $mod_version for mc$minecraft_version"
-    modLoaders.add("neoforge")
-
-    var cfToken = System.getenv("CF_TOKEN")
-    if(cfToken != null) {
-        curseforge {
-            accessToken = providers.environmentVariable("CF_TOKEN")
-            projectId = "${curseforge_id}"
-            minecraftVersions.add(minecraft_version)
-            clientRequired = true
-            serverRequired = true
-            requires("create")
-            requires("mechanicals-lib")
-            optional("jei")
-        }
-    }
-    var mrToken = System.getenv("MODRINTH_TOKEN")
-    if(mrToken != null) {
-        modrinth {
-            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
-            projectId = "${modrinth_id}"
-            minecraftVersions.add(minecraft_version)
-            requires("create")
-            requires("mechanicals-lib")
-            optional("jei")
-        }
+        rename { "${it}_${mod_id}" }
     }
 }
-final slimJar = tasks.register("slimJar", Jar) {
-    archiveClassifier = "slim"
-    from(sourceSets.main.output)
+
+def slimJar = tasks.register('slimJar', Jar) {
+    archiveClassifier = 'slim'
+    from sourceSets.main.output
 }
 publishing {
     repositories {
         maven {
-            name = "fosilRepository"
-            url = uri("https://maven.fosil.eu/releases")
+            name = 'fosilRepository'
+            url = uri('https://maven.fosil.eu/releases')
             credentials {
-                username = System.getenv()["MAVEN_USER"]
-                password = System.getenv()["MAVEN_PASS"]
+                username = providers.environmentVariable('MAVEN_USER').orNull
+                password = providers.environmentVariable('MAVEN_PASS').orNull
             }
         }
     }
     publications {
-        create('mavenJava', MavenPublication) {
-            artifactId base.archivesName.get()
+        mavenJava(MavenPublication) {
+            artifactId = mod_id
             from components.java
+            artifact slimJar
+            artifact(tasks.jar) { classifier = 'all' }
+        }
+    }
+}
 
-            artifact(slimJar) {
-                classifier = "slim"
-            }
 
-            artifact(tasks.jar) {
-                classifier = "all"
-            }
+publishMods {
+    file = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    changelog = providers.fileContents(layout.projectDirectory.file("changes/${minecraft_version}-${mod_version}.md")).asText
+    type = BETA
+    version = project.version.toString()
+    displayName = "$mod_name $mod_version for Minecraft $minecraft_version"
+    modLoaders.add('neoforge')
+
+    if (providers.environmentVariable('CF_TOKEN').isPresent()) {
+        curseforge {
+            accessToken = providers.environmentVariable('CF_TOKEN')
+            projectId = '661938'
+            minecraftVersions.add(minecraft_version)
+            clientRequired = true
+            serverRequired = true
+            optional('jei')
+            optional('pf-emi')
+        }
+    }
+    if (providers.environmentVariable('MODRINTH_TOKEN').isPresent()) {
+        modrinth {
+            accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+            projectId = 'r018adCw'
+            minecraftVersions.add(minecraft_version)
+            optional('jei')
+            optional('pf-emi')
         }
     }
 }

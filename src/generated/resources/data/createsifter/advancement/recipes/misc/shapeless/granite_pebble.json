@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:shapeless/granite_pebble"
+        "recipes": "createsifter:shapeless/granite_pebble"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

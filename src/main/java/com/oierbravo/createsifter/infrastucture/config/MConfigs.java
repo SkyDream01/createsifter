@@ -1,10 +1,9 @@
 package com.oierbravo.createsifter.infrastucture.config;
 
 import com.simibubi.create.api.stress.BlockStressValues;
-import net.createmod.catnip.config.ConfigBase;
+import net.createmod.catnip.api.config.ConfigBase;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -46,8 +45,8 @@ public class MConfigs {
         CONFIGS.put(side, config);
         return config;
     }
-    public static void register(ModLoadingContext context, ModContainer container) {
-        server = register(ModConfigServer::new, ModConfig.Type.SERVER);
+    public static void register(ModContainer container) {
+        server = register(ModConfigServer::new, ModConfig.Type.SYNCED);
         client = register(ModConfigClient::new, ModConfig.Type.CLIENT);
 
         for (Map.Entry<ModConfig.Type, ConfigBase> pair : CONFIGS.entrySet())

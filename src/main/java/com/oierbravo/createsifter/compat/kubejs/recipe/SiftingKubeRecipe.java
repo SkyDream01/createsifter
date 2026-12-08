@@ -8,7 +8,7 @@ import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 public class SiftingKubeRecipe extends KubeRecipe {
 
     public static final KubeRecipeFactory FACTORY = new KubeRecipeFactory(
-            ModConstants.asResource(SiftingRecipe.Type.ID),
+            ModConstants.asResource(SiftingRecipe.ID),
             SiftingKubeRecipe.class,
             SiftingKubeRecipe::new
     );

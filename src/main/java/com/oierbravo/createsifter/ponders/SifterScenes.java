@@ -3,13 +3,13 @@ package com.oierbravo.createsifter.ponders;
 import com.oierbravo.createsifter.content.contraptions.components.sifter.andesite.SifterBlockEntity;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.EntityElement;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import net.createmod.catnip.api.math.Pointing;
+import net.createmod.ponder.api.client.PonderPalette;
+import net.createmod.ponder.api.client.element.ElementLink;
+import net.createmod.ponder.api.client.element.EntityElement;
+import net.createmod.ponder.api.client.scene.SceneBuilder;
+import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
+import net.createmod.ponder.api.client.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -93,7 +93,7 @@ public class SifterScenes {
                 .placeNearTarget();
         scene.idle(60);
 
-        ItemStack nugget = AllItems.COPPER_NUGGET.asStack();
+        ItemStack nugget = new ItemStack(Items.COPPER_NUGGET);
         scene.overlay().showControls(util.vector().blockSurface(sifter, Direction.NORTH), Pointing.RIGHT, 30).rightClick();
         scene.idle(50);
 

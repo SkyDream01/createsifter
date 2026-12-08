@@ -1,26 +1,33 @@
 package com.oierbravo.createsifter.register;
 
-import com.oierbravo.createsifter.CreateSifter;
 import com.oierbravo.createsifter.content.contraptions.components.sifter.andesite.SifterBlockEntity;
-import com.oierbravo.createsifter.content.contraptions.components.sifter.andesite.SifterRenderer;
-import com.oierbravo.createsifter.content.contraptions.components.sifter.andesite.SifterVisual;
 import com.oierbravo.createsifter.content.contraptions.components.sifter.brass.BrassSifterBlockEntity;
-import com.oierbravo.createsifter.content.contraptions.components.sifter.brass.BrassSifterRenderer;
-import com.oierbravo.createsifter.content.contraptions.components.sifter.brass.BrassSifterVisual;
-import com.tterrag.registrate.util.entry.BlockEntityEntry;
-public class ModBlockEntities {
-    public static final BlockEntityEntry<SifterBlockEntity> SIFTER = CreateSifter.registrate()
-            .blockEntity("sifter", SifterBlockEntity::new)
-            .visual(() -> SifterVisual::new)
-            .validBlocks(ModBlocks.SIFTER)
-            .renderer(() -> SifterRenderer::new)
-            .register();
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-    public static final BlockEntityEntry<BrassSifterBlockEntity> BRASS_SIFTER = CreateSifter.registrate()
-            .blockEntity("brass_sifter", BrassSifterBlockEntity::new)
-            .visual(() -> BrassSifterVisual::new)
-            .validBlocks(ModBlocks.BRASS_SIFTER)
-            .renderer(() -> BrassSifterRenderer::new)
-            .register();
-    public static void register() {}
+import java.util.function.Supplier;
+
+import static com.oierbravo.createsifter.ModConstants.MODID;
+
+public class ModBlockEntities {
+    private static final DeferredRegister<BlockEntityType<?>> TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+
+    public static final Supplier<BlockEntityType<SifterBlockEntity>> SIFTER = TYPES.register("sifter",
+            () -> new BlockEntityType<>((pos, state) -> new SifterBlockEntity(pos, state), ModBlocks.SIFTER.get()));
+    public static final Supplier<BlockEntityType<BrassSifterBlockEntity>> BRASS_SIFTER = TYPES.register("brass_sifter",
+            () -> new BlockEntityType<>((pos, state) -> new BrassSifterBlockEntity(pos, state), ModBlocks.BRASS_SIFTER.get()));
+
+    public static void register(IEventBus bus) {
+        TYPES.register(bus);
+    }
+
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, SIFTER.get(), (sifter, side) -> sifter.getItemCapability());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, BRASS_SIFTER.get(), (sifter, side) -> sifter.getItemCapability());
+    }
 }

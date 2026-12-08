@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/leaves_string"
+        "recipes": "createsifter:sifting/leaves_string"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:shapeless/tuff_pebble"
+        "recipes": "createsifter:shapeless/tuff_pebble"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

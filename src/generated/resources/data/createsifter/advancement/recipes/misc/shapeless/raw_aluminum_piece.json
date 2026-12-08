@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:shapeless/raw_aluminum_piece"
+        "recipes": "createsifter:shapeless/raw_aluminum_piece"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

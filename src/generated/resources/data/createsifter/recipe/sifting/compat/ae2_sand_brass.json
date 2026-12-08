@@ -6,9 +6,7 @@
     }
   ],
   "type": "createsifter:sifting",
-  "input": {
-    "item": "createsifter:dust"
-  },
+  "input": "createsifter:dust",
   "mesh": {
     "count": 1,
     "id": "createsifter:brass_mesh"

@@ -14,5 +14,6 @@
   "item.createsifter.custom_mesh": "커스텀 그물망",
   "item.createsifter.string_mesh": "실 그물망",
   "item.createsifter.zinc_mesh": "아연 그물망",
-  "createsifter.itemGroup:main": "Create sifting"
+  "createsifter.itemGroup:main": "Create sifting",
+  "item.createsifter.sifter": "체"
 }

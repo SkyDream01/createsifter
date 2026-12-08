@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:crafting/advanced_sturdy_mesh"
+        "recipes": "createsifter:crafting/advanced_sturdy_mesh"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

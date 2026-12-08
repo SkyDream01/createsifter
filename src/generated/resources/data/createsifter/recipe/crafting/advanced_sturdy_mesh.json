@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": {
-      "item": "createsifter:sturdy_mesh"
-    },
-    "S": {
-      "item": "create:sturdy_sheet"
-    }
+    "M": "createsifter:sturdy_mesh",
+    "S": "create:sturdy_sheet"
   },
   "pattern": [
     " S ",

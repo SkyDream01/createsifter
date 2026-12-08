@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/soul_sand_brass"
+        "recipes": "createsifter:sifting/soul_sand_brass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

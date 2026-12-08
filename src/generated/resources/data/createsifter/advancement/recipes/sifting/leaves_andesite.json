@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/leaves_andesite"
+        "recipes": "createsifter:sifting/leaves_andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

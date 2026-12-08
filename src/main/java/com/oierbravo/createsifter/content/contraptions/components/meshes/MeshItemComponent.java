@@ -2,7 +2,6 @@ package com.oierbravo.createsifter.content.contraptions.components.meshes;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.content.equipment.sandPaper.SandPaperItemComponent;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +19,7 @@ public record MeshItemComponent(ItemStack item) {
 
     @Override
     public boolean equals(Object arg0) {
-        return arg0 instanceof ItemStack otherItem && ItemStack.isSameItemSameComponents(otherItem, item);
+        return arg0 instanceof MeshItemComponent other && ItemStack.matches(item, other.item);
     }
 
     @Override

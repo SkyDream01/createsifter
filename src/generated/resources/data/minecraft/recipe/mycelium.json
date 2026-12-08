@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:brown_mushroom"
-    },
-    {
-      "item": "minecraft:coarse_dirt"
-    }
+    "minecraft:brown_mushroom",
+    "minecraft:coarse_dirt"
   ],
   "result": {
     "count": 1,

@@ -3,86 +3,91 @@ package com.oierbravo.createsifter.content.contraptions.components.sifter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oierbravo.createsifter.infrastucture.config.MConfigs;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
-public abstract class AbstractSifterRenderer<SBE extends AbstractSifterBlockEntity>  extends KineticBlockEntityRenderer<SBE> {
-    public AbstractSifterRenderer(BlockEntityRendererProvider.Context context) {
+import java.util.ArrayList;
+import java.util.List;
+
+public class AbstractSifterRenderer<SBE extends AbstractSifterBlockEntity> extends KineticBlockEntityRenderer<SBE> {
+    private final StandaloneModelKey<BlockStateModelPart> cog;
+
+    protected AbstractSifterRenderer(BlockEntityRendererProvider.Context context, StandaloneModelKey<BlockStateModelPart> cog) {
         super(context);
+        this.cog = cog;
     }
 
-    abstract protected PartialModel getCogModel();
-    abstract protected void renderSafeInternal(SBE be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
-                                          int light, int overlay);
     @Override
-    public boolean shouldRenderOffScreen(SBE be) {
-        return true;
+    protected List<BlockStateModelPart> getRotatingModelParts(SBE sifter, BlockState state) {
+        BlockStateModelPart part = Minecraft.getInstance().getModelManager().getStandaloneModel(cog);
+        return part == null ? List.of() : List.of(part);
     }
+
     @Override
-    protected void renderSafe(SBE be, float partialTicks, PoseStack poseStack, MultiBufferSource buffer,
-                              int light, int overlay) {
+    public BlockEntityRenderState createRenderState() {
+        return new SifterRenderState();
+    }
 
-        renderSafeInternal(be, partialTicks, poseStack, buffer,light, overlay);
+    @Override
+    public void extractRenderState(SBE sifter, BlockEntityRenderState state, float partialTick, Vec3 cameraPos,
+                                   ModelFeatureRenderer.CrumblingOverlay crumbling) {
+        super.extractRenderState(sifter, state, partialTick, cameraPos, crumbling);
+        SifterRenderState render = (SifterRenderState) state;
+        Minecraft minecraft = Minecraft.getInstance();
 
-        ItemStack meshItemStack = be.getMeshItemStack();
-
-        double xPos = 0.0;
-        if(MConfigs.client().sifter.renderMovingMesh.get())
-            xPos = Math.sin(be.dynamicCycleBehaviour.getProgressPercent())/40;
-
-        if(!meshItemStack.isEmpty()){
-            poseStack.pushPose();
-            TransformStack.of(poseStack).translate(new Vec3(0.5 - xPos, 1.51, 0.5));
-            renderStaticBlock(poseStack,buffer,light, overlay,meshItemStack,be);
-            poseStack.popPose();
+        render.mesh.clear();
+        minecraft.getItemModelResolver().updateForTopItem(render.mesh, sifter.getMeshItemStack(),
+                ItemDisplayContext.NONE, sifter.getLevel(), null, 0);
+        float progress = sifter.getProgress(partialTick);
+        render.meshOffset = MConfigs.client().sifter.renderMovingMesh.get() ? (float) Math.sin(progress * 100) / 40 : 0;
+        render.input.clear();
+        render.inputHeight = 1 - progress;
+        if (!render.mesh.isEmpty() && sifter.isRunning() && render.inputHeight > 0
+                && MConfigs.client().sifter.renderSiftedBlock.get()
+                && sifter.getInputItemStack().getItem() instanceof BlockItem item) {
+            minecraft.getModelManager().getBlockStateModelSet().get(item.getBlock().defaultBlockState())
+                    .collectParts(RandomSource.create(0), render.input);
         }
-        //In progress Block renderer
-        if(!meshItemStack.isEmpty() && MConfigs.client().sifter.renderSiftedBlock.get()) {
-            ItemStack inProccessItemStack = be.getInputItemStack();
+    }
 
-            if (!inProccessItemStack.equals(ItemStack.EMPTY) && be.dynamicCycleBehaviour.isRunning()) {
-                float progress = 1 -(float) be.dynamicCycleBehaviour.getPrevRunningTicks() / be.dynamicCycleBehaviour.getCycleTime();
-                if(progress < 0)
-                    progress = 0;
-                if(progress > 1)
-                    progress = 1;
-                poseStack.pushPose();
-                TransformStack.of(poseStack)
-                        .scale((float) .9, progress, (float) .9)
-                        .translate(new Vec3(-xPos + 0.05, 1.05 / progress, 0.05));
-                renderBlockFromItemStack(be.getInputItemStack(), poseStack, buffer, light, overlay);
-                poseStack.popPose();
-            }
-        }
-        super.renderSafe(be, partialTicks, poseStack, buffer, light, overlay);
-    }
     @Override
-    protected SuperByteBuffer getRotatedModel(SBE be, BlockState state) {
-        return CachedBuffers.partial(getCogModel(), state);
+    public void submit(BlockEntityRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, pose, collector, camera);
+        SifterRenderState render = (SifterRenderState) state;
+        if (!render.mesh.isEmpty()) {
+            pose.pushPose();
+            pose.translate(.5 - render.meshOffset, 1.51, .5);
+            render.mesh.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+        }
+        if (!render.input.isEmpty()) {
+            pose.pushPose();
+            pose.translate(.05 - render.meshOffset, 1.05, .05);
+            pose.scale(.9f, render.inputHeight, .9f);
+            collector.submitBlockModel(pose, getRotatingRenderType(render.input), render.input,
+                    BlockModelRenderState.EMPTY_TINTS, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+        }
     }
-    protected void renderStaticBlock(PoseStack ms, MultiBufferSource buffer, int light, int overlay, ItemStack itemStack, SBE entity) {
-        Minecraft.getInstance()
-                .getItemRenderer()
-                .renderStatic(itemStack, ItemDisplayContext.NONE, light, overlay, ms,
-                        buffer, entity.getLevel(), 0);
-    }
-    protected void renderBlockFromItemStack(ItemStack itemStack,PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
-        Block block = Block.byItem(itemStack.getItem());
-        BlockState blockState = block.defaultBlockState();
-        Minecraft.getInstance()
-                .getBlockRenderer()
-                .renderSingleBlock(blockState, ms,buffer,light,overlay, ModelData.EMPTY,RenderType.solid());
+
+    private static final class SifterRenderState extends KineticRenderState {
+        private final ItemStackRenderState mesh = new ItemStackRenderState();
+        private final List<BlockStateModelPart> input = new ArrayList<>();
+        private float meshOffset;
+        private float inputHeight;
     }
 }

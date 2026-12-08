@@ -1,21 +1,16 @@
 package com.oierbravo.createsifter.compat.kubejs;
 
 import com.oierbravo.createsifter.content.contraptions.components.meshes.Mesh;
-import dev.latvian.mods.kubejs.item.ItemBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
-public class MeshItemBuilder extends ItemBuilder {
-
-    private ResourceLocation resourceLocation;
-
-    public MeshItemBuilder(ResourceLocation resourceLocation) {
-        super(resourceLocation);
-        this.resourceLocation = resourceLocation;
+public class MeshItemBuilder extends SifterMeshItemBuilder {
+    public MeshItemBuilder(Identifier id) {
+        super(id);
     }
 
     @Override
     public Item createObject() {
-        return new Mesh(createItemProperties()) ;
+        return new Mesh(createItemProperties());
     }
 }

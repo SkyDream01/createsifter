@@ -1,9 +1,15 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "fluxnetworks"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/fluxnetworks_dust_andesite"
+        "recipes": "createsifter:sifting/compat/fluxnetworks_dust_andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +21,7 @@
   ],
   "rewards": {
     "recipes": [
-      "createsifter:sifting/fluxnetworks_dust_andesite"
+      "createsifter:sifting/compat/fluxnetworks_dust_andesite"
     ]
   }
 }

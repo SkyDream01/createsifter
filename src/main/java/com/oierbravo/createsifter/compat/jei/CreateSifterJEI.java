@@ -1,54 +1,35 @@
 package com.oierbravo.createsifter.compat.jei;
 
-import com.google.common.collect.ArrayListMultimap;
 import com.oierbravo.createsifter.ModConstants;
 import com.oierbravo.createsifter.compat.jei.category.SiftingCategory;
-import com.oierbravo.createsifter.content.contraptions.components.sifter.recipe.SiftingRecipe;
-import com.oierbravo.createsifter.content.contraptions.components.sifter.recipe.SiftingRecipeBuilder;
 import com.oierbravo.createsifter.content.contraptions.components.sifter.recipe.SiftingRecipeManager;
-import com.oierbravo.createsifter.register.ModRecipes;
-import com.oierbravo.mechanicals.utility.MechanicalItemStackUtils;
+import com.oierbravo.createsifter.register.ModBlocks;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-
-import javax.annotation.Nonnull;
-import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.List;
+import net.minecraft.resources.Identifier;
 
 @JeiPlugin
-@SuppressWarnings("unused")
-@ParametersAreNonnullByDefault
 public class CreateSifterJEI implements IModPlugin {
-
-    private static final ResourceLocation ID = ModConstants.asResource("jei_plugin");
-
     @Override
-    @Nonnull
-    public ResourceLocation getPluginUid() {
-        return ID;
+    public Identifier getPluginUid() {
+        return ModConstants.asResource("jei_plugin");
     }
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(SiftingCategory.INFO);
+        registration.addRecipeCategories(new SiftingCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        SiftingCategory.INFO.registerRecipes(registration);
+        registration.addRecipes(SiftingCategory.TYPE, SiftingRecipeManager.clientDisplayRecipes());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        SiftingCategory.INFO.registerCatalysts(registration);
+        registration.addCraftingStation(SiftingCategory.TYPE, ModBlocks.SIFTER.get(), ModBlocks.BRASS_SIFTER.get());
     }
-
-
 }

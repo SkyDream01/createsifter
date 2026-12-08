@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:shapeless/raw_platinum_piece"
+        "recipes": "createsifter:shapeless/raw_platinum_piece"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

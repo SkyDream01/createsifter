@@ -1,16 +1,15 @@
 modLoader="javafml" #mandatory
 loaderVersion = "[0,)"
 license="LGPL3"
-issueTrackerURL="https://github.com/oierbravo/create-sifter/issues"
+issueTrackerURL="https://github.com/oierbravo/createsifter/issues"
 
 [[mods]]
 
 modId = "createsifter"
 version = "${file.jarVersion}"
-updateJSONURL = "https://api.modrinth.com/updates/create-sifting/forge_updates.json"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/create-sifting"
 displayName = "Create Sifter"
-logoFile="logo.png"
+iconFile="logo.png"
 description = '''
 Gather resources sifting
 '''
@@ -31,14 +30,7 @@ side="BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "create"
-mandatory = true
+type = "required"
 versionRange="${create_version_range}"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies."${mod_id}"]]
-modId = "mechanicals"
-mandatory = true
-versionRange="${mechanicals_range}"
 ordering = "AFTER"
 side = "BOTH"

@@ -1,7 +1,7 @@
 {
   "parent": "createsifter:block/meshes/mesh",
   "textures": {
-    "mesh": "createsifter:item/brass_mesh",
+    "mesh": "createsifter:block/brass_mesh",
     "frame": "create:block/brass_casing"
   }
 }

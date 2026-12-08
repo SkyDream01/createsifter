@@ -1,8 +1,6 @@
 {
   "type": "createsifter:sifting",
-  "input": {
-    "item": "createsifter:crushed_basalt"
-  },
+  "input": "createsifter:crushed_basalt",
   "mesh": {
     "count": 1,
     "id": "createsifter:advanced_sturdy_mesh"

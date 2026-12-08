@@ -14,5 +14,6 @@
   "item.createsifter.custom_mesh": "カスタムメッシュ",
   "item.createsifter.string_mesh": "糸のメッシュ",
   "item.createsifter.zinc_mesh": "亜鉛のメッシュ",
-  "createsifter.itemGroup:main": "Create sifting"
+  "createsifter.itemGroup:main": "Create sifting",
+  "item.createsifter.sifter": "ふるい分け機"
 }

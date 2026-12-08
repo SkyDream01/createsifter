@@ -1,12 +1,12 @@
 package com.oierbravo.createsifter.content.contraptions.components.sifter.brass;
 
-import net.createmod.catnip.config.ConfigBase;
+import net.createmod.catnip.api.config.ConfigBase;
 import org.jetbrains.annotations.NotNull;
 
 public class BrassSifterConfigs extends ConfigBase {
 
     public final ConfigInt outputCapacity = i(16,1,"outputCapacity", Comments.outputCapacity);
-    public final ConfigInt itemsPerCycle = i(8,1,"outputCapacity", Comments.itemsPerCycle);
+    public final ConfigInt itemsPerCycle = i(8,1,"itemsPerCycle", Comments.itemsPerCycle);
 
 
     private static class Comments {

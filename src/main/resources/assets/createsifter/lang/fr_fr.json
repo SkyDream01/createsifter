@@ -6,5 +6,6 @@
   "item.createsifter.custom_mesh": "Maille personnalisée",
   "item.createsifter.string_mesh": "Maille en ficelle",
   "item.createsifter.zinc_mesh": "Maille en zinc",
-  "createsifter.itemGroup:main": "Tamis Create"
+  "createsifter.itemGroup:main": "Tamis Create",
+  "item.createsifter.sifter": "Tamis"
 }

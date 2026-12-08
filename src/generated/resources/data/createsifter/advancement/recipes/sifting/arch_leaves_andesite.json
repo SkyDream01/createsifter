@@ -1,9 +1,15 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ars_nouveau"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/arch_leaves_andesite"
+        "recipes": "createsifter:sifting/compat/arch_leaves_andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +21,7 @@
   ],
   "rewards": {
     "recipes": [
-      "createsifter:sifting/arch_leaves_andesite"
+      "createsifter:sifting/compat/arch_leaves_andesite"
     ]
   }
 }

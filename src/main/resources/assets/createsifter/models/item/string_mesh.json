@@ -1,6 +1,6 @@
 {
   "parent": "createsifter:block/meshes/mesh",
   "textures": {
-    "mesh": "createsifter:item/string_mesh"
+    "mesh": "createsifter:block/string_mesh"
   }
 }

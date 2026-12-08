@@ -1,8 +1,6 @@
 {
   "type": "createsifter:sifting",
-  "input": {
-    "item": "minecraft:soul_sand"
-  },
+  "input": "minecraft:soul_sand",
   "mesh": {
     "count": 1,
     "id": "createsifter:advanced_brass_mesh"

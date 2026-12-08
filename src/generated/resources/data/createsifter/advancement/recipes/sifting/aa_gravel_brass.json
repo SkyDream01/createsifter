@@ -1,9 +1,15 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "actuallyadditions"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/aa_gravel_brass"
+        "recipes": "createsifter:sifting/compat/aa_gravel_brass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +21,7 @@
   ],
   "rewards": {
     "recipes": [
-      "createsifter:sifting/aa_gravel_brass"
+      "createsifter:sifting/compat/aa_gravel_brass"
     ]
   }
 }

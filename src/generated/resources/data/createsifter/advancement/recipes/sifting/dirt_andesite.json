@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/dirt_andesite"
+        "recipes": "createsifter:sifting/dirt_andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

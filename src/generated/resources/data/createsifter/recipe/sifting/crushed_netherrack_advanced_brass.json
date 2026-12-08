@@ -1,8 +1,6 @@
 {
   "type": "createsifter:sifting",
-  "input": {
-    "item": "createsifter:crushed_netherrack"
-  },
+  "input": "createsifter:crushed_netherrack",
   "mesh": {
     "count": 1,
     "id": "createsifter:advanced_brass_mesh"

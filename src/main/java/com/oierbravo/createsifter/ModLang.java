@@ -1,7 +1,7 @@
 package com.oierbravo.createsifter;
 
-import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangBuilder;
+import net.createmod.catnip.api.lang.Lang;
+import net.createmod.catnip.api.lang.LangBuilder;
 
 import static com.oierbravo.createsifter.ModConstants.MODID;
 

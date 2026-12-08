@@ -1,9 +1,7 @@
 {
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "minecraft:netherrack"
-    }
+    "minecraft:netherrack"
   ],
   "processing_time": 500,
   "results": [

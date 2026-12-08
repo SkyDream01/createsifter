@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:crafting/brass_sifter"
+        "recipes": "createsifter:crafting/brass_sifter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

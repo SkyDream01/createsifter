@@ -1,9 +1,15 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enderio"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/enderio_dust_brass"
+        "recipes": "createsifter:sifting/compat/enderio_dust_brass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +21,7 @@
   ],
   "rewards": {
     "recipes": [
-      "createsifter:sifting/enderio_dust_brass"
+      "createsifter:sifting/compat/enderio_dust_brass"
     ]
   }
 }

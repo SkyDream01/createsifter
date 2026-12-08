@@ -1,133 +1,113 @@
 package com.oierbravo.createsifter.content.contraptions.components.sifter.recipe;
 
-import com.google.common.collect.ArrayListMultimap;
 import com.oierbravo.createsifter.ModConstants;
 import com.oierbravo.createsifter.content.contraptions.components.sifter.AbstractSifterBlockEntity;
 import com.oierbravo.createsifter.register.ModRecipes;
-import com.oierbravo.mechanicals.foundation.recipe.IRecipeRequirement;
-import com.oierbravo.mechanicals.utility.MechanicalItemStackUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.stream.Stream;
 
 public class SiftingRecipeManager {
-    public static Optional<SiftingRecipe> getRecipeForSifter(AbstractSifterBlockEntity sifter){
-        List<RecipeHolder<SiftingRecipe>> ingredientMatchingRecipes = getRecipesMatchingIngredients(SiftingRecipeInput.fromSifter(sifter), sifter.getLevel());
-        List<RecipeHolder<SiftingRecipe>> matchingRecipes = ingredientMatchingRecipes
-                .stream()
-                .filter(siftingRecipeRecipeHolder -> siftingRecipeRecipeHolder.value().isWaterlogged() == sifter.isWaterlogged())
+    private static volatile RecipeMap clientRecipes = RecipeMap.EMPTY;
+
+    public static void setClientRecipes(RecipeMap recipes) {
+        clientRecipes = recipes;
+    }
+
+    private static RecipeMap recipes(Level level) {
+        return level instanceof ServerLevel server
+                ? server.getServer().getRecipeManager().recipeMap()
+                : clientRecipes;
+    }
+
+    public static List<SiftingRecipe> forMachine(AbstractSifterBlockEntity sifter) {
+        Level level = sifter.getLevel();
+        if (level == null)
+            return List.of();
+
+        return matchingInputs(level, SiftingRecipeInput.fromSifter(sifter))
+                .filter(recipe -> recipe.waterlogged() == sifter.isWaterlogged())
+                .filter(recipe -> sifter.isAdvancedSifter() || !recipe.requiresAdvancedSifter())
+                .filter(recipe -> recipe.requirements().stream().allMatch(requirement ->
+                        requirement.test(level, sifter.getBlockPos(), sifter.getAbsSpeed())))
                 .toList();
-        if(matchingRecipes.isEmpty())
-            return Optional.empty();
-        return Optional.of(mergeRecipes(matchingRecipes.stream().map(RecipeHolder::value).toList()));
     }
 
-    public static Optional<SiftingRecipe> getRecipeForHandSifting(Level level, SiftingRecipeInput input, boolean waterlogged){
-        List<RecipeHolder<SiftingRecipe>> ingredientMatchingRecipes = getRecipesMatchingIngredients(input, level);
-        List<RecipeHolder<SiftingRecipe>> matchingRecipes = ingredientMatchingRecipes
-                .stream()
-                .filter(siftingRecipeRecipeHolder -> siftingRecipeRecipeHolder.value().isWaterlogged() == waterlogged)
+    public static List<SiftingRecipe> forHand(Level level, BlockPos pos, SiftingRecipeInput input, boolean waterlogged) {
+        return matchingInputs(level, input)
+                .filter(recipe -> recipe.waterlogged() == waterlogged && !recipe.requiresAdvancedSifter())
+                .filter(recipe -> recipe.requirements().stream().allMatch(requirement ->
+                        !requirement.isSpeedRequirement() && requirement.test(level, pos, 0)))
                 .toList();
-        if(matchingRecipes.isEmpty())
-            return Optional.empty();
-        return Optional.of(mergeRecipes(matchingRecipes.stream().map(RecipeHolder::value).toList()));
     }
 
-    public static List<RecipeHolder<SiftingRecipe>> getRecipesMatchingIngredients(SiftingRecipeInput input, Level level){
-        assert level != null;
-        return level.getRecipeManager().getRecipesFor(SiftingRecipe.Type.INSTANCE, input, level
-        );
-    }
-    public static SiftingRecipe mergeRecipes(List<SiftingRecipe> siftingRecipes){
-        SiftingRecipeBuilder builder = new SiftingRecipeBuilder();
-        for(SiftingRecipe siftingRecipeHolder : siftingRecipes){
-            builder.require(siftingRecipeHolder.getInput())
-                    .requiredMesh(siftingRecipeHolder.getMesh())
-                    .output(siftingRecipeHolder.getResults())
-                    .processingTime(siftingRecipeHolder.getProcessingTime())
-                    .waterlogged(siftingRecipeHolder.isWaterlogged())
-                    .requiresAdvancedSifter(siftingRecipeHolder.advancedSifter());
-            for(IRecipeRequirement recipeRequirement : siftingRecipeHolder.getRecipeRequirements()){
-                if(!builder.hasRequirement(recipeRequirement.getType()))
-                    builder.withRequirement(recipeRequirement);
+    public static List<Component> missingRequirements(AbstractSifterBlockEntity sifter) {
+        Level level = sifter.getLevel();
+        if (level == null || !forMachine(sifter).isEmpty())
+            return List.of();
+
+        return matchingInputs(level, SiftingRecipeInput.fromSifter(sifter)).map(recipe -> {
+            List<Component> missing = new ArrayList<>();
+            if (recipe.waterlogged() != sifter.isWaterlogged()) {
+                String key = recipe.waterlogged() ? "mechanicals.ui.recipe_requirement.waterlogged.tooltip.missing"
+                        : "createsifter.recipe.requirement.dry";
+                missing.add(Component.translatable(key));
             }
+            if (recipe.requiresAdvancedSifter() && !sifter.isAdvancedSifter())
+                missing.add(Component.translatable("mechanicals.ui.recipe_requirement.advanced_sifter.tooltip.missing"));
+            recipe.requirements().stream()
+                    .filter(requirement -> !requirement.test(level, sifter.getBlockPos(), sifter.getAbsSpeed()))
+                    .map(SiftingRequirement::description).forEach(missing::add);
+            return missing;
+        }).min(Comparator.comparingInt(List::size)).orElse(List.of());
+    }
+
+    private static Stream<SiftingRecipe> matchingInputs(Level level, SiftingRecipeInput input) {
+        if (input.input().isEmpty() || input.mesh().isEmpty())
+            return Stream.empty();
+        return recipes(level).getRecipesFor(ModRecipes.SIFTING_TYPE.get(), input, level).map(RecipeHolder::value);
+    }
+
+    public static List<DisplayRecipe> clientDisplayRecipes() {
+        var groups = new LinkedHashMap<DisplayKey, List<RecipeHolder<SiftingRecipe>>>();
+        var holders = clientRecipes.byType(ModRecipes.SIFTING_TYPE.get()).stream()
+                .sorted(Comparator.comparing(holder -> holder.id().identifier())).toList();
+        for (var holder : holders) {
+            SiftingRecipe recipe = holder.value();
+            var key = new DisplayKey(recipe.input(), recipe.mesh().item().value(), recipe.waterlogged(),
+                    recipe.requiresAdvancedSifter(), recipe.requirements());
+            groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(holder);
         }
-        return builder.build();
+        return groups.values().stream().map(group -> {
+            Identifier first = group.getFirst().id().identifier();
+            Identifier id = ModConstants.asResource("/sifting/" + first.getNamespace() + "/" + first.getPath());
+            return new DisplayRecipe(id, merge(group.stream().map(RecipeHolder::value).toList()));
+        }).toList();
     }
-    public static List<RecipeHolder<SiftingRecipe>> getAllHolders() {
-        return Objects.requireNonNull(Minecraft.getInstance().getConnection())
-                .getRecipeManager()
-                .getAllRecipesFor(SiftingRecipe.Type.INSTANCE);
+
+    public record DisplayRecipe(Identifier id, SiftingRecipe recipe) {}
+
+    private static SiftingRecipe merge(List<SiftingRecipe> recipes) {
+        SiftingRecipe first = recipes.getFirst();
+        List<ProcessingOutput> results = recipes.stream().flatMap(recipe -> recipe.results().stream()).toList();
+        int processingTime = recipes.stream().mapToInt(SiftingRecipe::processingTime).max().orElseThrow();
+        return new SiftingRecipe(first.input(), first.mesh(), results, processingTime,
+                first.requiresAdvancedSifter(), first.waterlogged(), first.requirements());
     }
 
-    public static ArrayListMultimap<Ingredient,SiftingRecipe> getRecipesGroupedByIngredient(){
-        ArrayListMultimap<Ingredient,SiftingRecipe> groupedRecipes = ArrayListMultimap.create();
-
-        SiftingRecipeManager.getAllHolders().stream().map(RecipeHolder::value).forEach(siftingRecipe -> {
-            ModRecipes.SiftingRecipeJEICacheKey key = new ModRecipes.SiftingRecipeJEICacheKey(siftingRecipe);
-            groupedRecipes.put(siftingRecipe.getInput(), siftingRecipe);
-        });
-        return groupedRecipes;
-    }
-    public static List<RecipeHolder<SiftingRecipe>> getRecipesMerged(){
-        ArrayListMultimap<Ingredient,SiftingRecipe> groupedRecipes = getRecipesGroupedByIngredient();
-
-        List<RecipeHolder<SiftingRecipe>> mergedRecipes = new java.util.ArrayList<>(List.of());
-
-        for(Ingredient key : groupedRecipes.keySet()){
-            ArrayListMultimap<Item,SiftingRecipe> groupedMeshes = ArrayListMultimap.create();
-
-            List<SiftingRecipe> recipes = groupedRecipes.get(key);
-            recipes.forEach(siftingRecipe -> {
-                groupedMeshes.put(siftingRecipe.getMesh().getItem(),siftingRecipe);
-            });
-            for(Item mesh : groupedMeshes.keySet()){
-                List<SiftingRecipe> meshRecipes = groupedMeshes.get(mesh);
-
-
-
-                List<SiftingRecipe> baseRecipes =  meshRecipes.stream().filter(SiftingRecipe::isNotWaterlogged).toList();
-                if(!baseRecipes.isEmpty())
-                    mergedRecipes.add(mergeJEIRecipes("merged", baseRecipes));
-
-                List<SiftingRecipe> waterloggedRecipes =  meshRecipes.stream().filter(SiftingRecipe::isWaterlogged).toList();
-                if(!waterloggedRecipes.isEmpty())
-                    mergedRecipes.add(mergeJEIRecipes("merged_waterlogged", waterloggedRecipes));
-
-            }
-        }
-        return mergedRecipes;
-    }
-    public static RecipeHolder<SiftingRecipe> mergeJEIRecipes(String id, List<SiftingRecipe> recipes){
-        if(recipes.isEmpty())
-            return null;
-        SiftingRecipeManager.mergeRecipes(recipes);
-
-        SiftingRecipeBuilder builder = new SiftingRecipeBuilder();
-        recipes.forEach(siftingRecipe -> {
-                    builder.output(siftingRecipe.getResults())
-                            .requiresAdvancedSifter(siftingRecipe.advancedSifter())
-                            .waterlogged(siftingRecipe.isWaterlogged())
-                            .requiredMesh(siftingRecipe.getMesh())
-                            .require(siftingRecipe.getInput());
-                    if(!siftingRecipe.getJeiRecipeRequirements().isEmpty())
-                        builder.withRequirements(siftingRecipe.getRecipeRequirements());
-
-                }
-        );
-        SiftingRecipe resultRecipe = builder.build();
-        return new RecipeHolder<>(generateResourceLocation(resultRecipe, id),resultRecipe);
-    }
-    private static ResourceLocation generateResourceLocation(SiftingRecipe siftingRecipe, String suffix){
-        String meshPath = MechanicalItemStackUtils.getResorceLocation(siftingRecipe.getMesh()).getPath();
-        String inputPath = MechanicalItemStackUtils.getResorceLocation(siftingRecipe.getInput()).getPath();
-        return ModConstants.asResource().withPath(meshPath + "_" + inputPath + "_" + suffix);
-    }
+    private record DisplayKey(Ingredient input, Item mesh, boolean waterlogged, boolean advanced,
+                              List<SiftingRequirement> requirements) {}
 }

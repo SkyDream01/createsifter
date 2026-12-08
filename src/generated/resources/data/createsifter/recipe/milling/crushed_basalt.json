@@ -1,9 +1,7 @@
 {
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "minecraft:basalt"
-    }
+    "minecraft:basalt"
   ],
   "processing_time": 500,
   "results": [

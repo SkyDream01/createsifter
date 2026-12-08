@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:crafting/andesite_mesh"
+        "recipes": "createsifter:crafting/andesite_mesh"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

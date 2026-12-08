@@ -49,5 +49,11 @@
   "mechanicals.ui.recipe_requirement.advanced_sifter.tooltip.title": "Латунный просеиватель",
   "mechanicals.ui.recipe_requirement.advanced_sifter.tooltip.value": "",
   "mechanicals.ui.recipe_requirement.waterlogged.tooltip.title": "Затоплен",
-  "mechanicals.ui.recipe_requirement.waterlogged.tooltip.value": ""
+  "mechanicals.ui.recipe_requirement.waterlogged.tooltip.value": "",
+  "item.createsifter.brass_sifter": "Латунный просеиватель",
+  "item.createsifter.crushed_basalt": "Дроблёный базальт",
+  "item.createsifter.crushed_end_stone": "Дроблёный эндерняк",
+  "item.createsifter.crushed_netherrack": "Дроблёный незерак",
+  "item.createsifter.dust": "Блок пыли",
+  "item.createsifter.sifter": "Просеиватель"
 }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/crushed_basalt_sturdy"
+        "recipes": "createsifter:sifting/crushed_basalt_sturdy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

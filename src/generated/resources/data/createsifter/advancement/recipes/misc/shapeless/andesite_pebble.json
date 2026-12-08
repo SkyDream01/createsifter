@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:shapeless/andesite_pebble"
+        "recipes": "createsifter:shapeless/andesite_pebble"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,149 +1,130 @@
 package com.oierbravo.createsifter.content.contraptions.components.sifter.recipe;
 
-import com.oierbravo.mechanicals.foundation.data.CompatMods;
-import com.oierbravo.mechanicals.foundation.recipe.AbstractMechanicalRecipeBuilder;
-import com.oierbravo.mechanicals.foundation.recipe.IRecipeRequirement;
-import com.oierbravo.mechanicals.foundation.recipe.RecipeRequirementType;
+import com.oierbravo.createsifter.ModConstants;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import com.simibubi.create.foundation.data.SimpleDatagenIngredient;
-import com.simibubi.create.foundation.data.recipe.Mods;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.function.Supplier;
 
-public class SiftingRecipeBuilder extends AbstractMechanicalRecipeBuilder<SiftingRecipe, SiftingRecipe.SiftingRecipeParams, SiftingRecipeBuilder> {
+public final class SiftingRecipeBuilder {
+    private final HolderGetter<Item> items;
+    private final String name;
+    private final List<ProcessingOutput> results = new ArrayList<>();
+    private Ingredient input;
+    private ItemStackTemplate mesh;
+    private boolean waterlogged;
+    private boolean advancedSifter;
+    private int processingTime = 500;
+    private List<SiftingRequirement> requirements = List.of();
+    private String compatMod;
 
-    public SiftingRecipeBuilder create() {
-        params = new SiftingRecipe.SiftingRecipeParams();
+    public SiftingRecipeBuilder(HolderGetter<Item> items, String name) {
+        this.items = items;
+        this.name = name;
+    }
+
+    public SiftingRecipeBuilder require(Ingredient ingredient) {
+        input = ingredient;
         return this;
     }
-    public SiftingRecipeBuilder(){
-        params = new SiftingRecipe.SiftingRecipeParams();
-    }
 
-    public SiftingRecipeBuilder require(Ingredient ingredient){
-        params.input = ingredient;
-        return this;
-    }
-    public SiftingRecipeBuilder require(Block block){
-        return require(block.asItem());
-    }
-    public SiftingRecipeBuilder require(ItemLike item){
-        return require(Ingredient.of(item.asItem()));
-    }
-    public SiftingRecipeBuilder require(ItemStack item){
+    public SiftingRecipeBuilder require(ItemLike item) {
         return require(Ingredient.of(item));
     }
-    public SiftingRecipeBuilder require(Mods mod, String id) {
-        return require(new SimpleDatagenIngredient(mod, id).toVanilla());
-    }
-    public SiftingRecipeBuilder require(ResourceLocation resourceLocation) {
-        Item item = BuiltInRegistries.ITEM.get(resourceLocation);
-        return require(item);
-    }
+
     public SiftingRecipeBuilder require(TagKey<Item> tag) {
-        return require(Ingredient.of(tag));
+        return require(Ingredient.of(items.getOrThrow(tag)));
     }
 
-    public SiftingRecipeBuilder output(ItemLike item) {
-        return output(item, 1);
+    public SiftingRecipeBuilder requiredMesh(ItemLike item) {
+        mesh = new ItemStackTemplate(item.asItem());
+        return this;
     }
 
     public SiftingRecipeBuilder output(float chance, ItemLike item) {
         return output(chance, item, 1);
     }
 
-    public SiftingRecipeBuilder output(ItemLike item, int amount) {
-        return output(1, item, amount);
-    }
-
-    public SiftingRecipeBuilder output(float chance, ItemLike item, int amount) {
-        return output(chance, new ItemStack(item, amount));
-    }
-
-    public SiftingRecipeBuilder output(ItemStack output) {
-        return output(1, output);
-    }
-
-    public SiftingRecipeBuilder output(float chance, ItemStack output) {
-        return output(new ProcessingOutput(output, chance));
-    }
-
-    public SiftingRecipeBuilder output(float chance, Mods mod, String id, int amount) {
-        return output(new ProcessingOutput(mod.asResource(id), amount, chance));
-    }
-
-    public SiftingRecipeBuilder output(ResourceLocation id) {
-        return output(1, id, 1);
-    }
-
-    public SiftingRecipeBuilder output(CompatMods mod, String id) {
-        return output(mod, id, 1,1);
-    }
-
-    public SiftingRecipeBuilder output(CompatMods mod, String id, float chance) {
-        return output(mod, id, chance,1);
-    }
-
-    public SiftingRecipeBuilder output(CompatMods mod, String id, float chance, int amount) {
-        return output(chance, mod.asResource(id), amount);
-    }
-
-    public SiftingRecipeBuilder output(float chance, ResourceLocation registryName, int amount) {
-        return output(new ProcessingOutput(registryName, amount, chance));
-    }
-
-    public SiftingRecipeBuilder output(ProcessingOutput output) {
-        params.results.add(output);
+    public SiftingRecipeBuilder output(float chance, ItemLike item, int count) {
+        results.add(new ProcessingOutput(item.asItem(), count, chance));
         return this;
     }
 
-    public SiftingRecipeBuilder output(List<ProcessingOutput> outputs) {
-        params.results.addAll(outputs);
-        return this;
+    public SiftingRecipeBuilder output(float chance, Supplier<? extends ItemLike> item, int count) {
+        return output(chance, item.get(), count);
     }
-    public SiftingRecipeBuilder requiredMesh(ItemStack mesh){
-        params.mesh = mesh;
-        return this;
-    }
-    public SiftingRecipeBuilder requiredMesh(ItemLike item) {
-        return requiredMesh(new ItemStack(item));
-    }
-    public SiftingRecipeBuilder processingTime(int processingTime){
-        params.processingTime = processingTime;
+
+    public SiftingRecipeBuilder output(float chance, Identifier item, int count) {
+        results.add(new ProcessingOutput(item, count, chance));
         return this;
     }
 
-    public SiftingRecipeBuilder waterlogged(boolean waterlogged){
-        params.waterlogged = waterlogged;
-        return this;
-    }
-    public SiftingRecipeBuilder isWaterlogged(){
-        return waterlogged(true);
+    public SiftingRecipeBuilder output(String mod, String item, float chance, int count) {
+        return output(chance, Identifier.fromNamespaceAndPath(mod, item), count);
     }
 
-    public SiftingRecipeBuilder requiresAdvancedSifter(){
-        return requiresAdvancedSifter(true);
-    }
-    public SiftingRecipeBuilder requiresAdvancedSifter(boolean advancedSifter){
-        params.advancedSifter = advancedSifter;
+    public SiftingRecipeBuilder waterlogged(boolean value) {
+        waterlogged = value;
         return this;
     }
-    @Override
+
+    public SiftingRecipeBuilder requiresAdvancedSifter(boolean value) {
+        advancedSifter = value;
+        return this;
+    }
+
+    public SiftingRecipeBuilder processingTime(int ticks) {
+        processingTime = ticks;
+        return this;
+    }
+
+    public SiftingRecipeBuilder withRequirements(List<SiftingRequirement> values) {
+        requirements = List.copyOf(values);
+        return this;
+    }
+
+    public SiftingRecipeBuilder forCompat(String modId) {
+        compatMod = modId;
+        return this;
+    }
+
     public SiftingRecipe build() {
-        return new SiftingRecipe(this.params);
+        if (input == null || mesh == null || results.isEmpty())
+            throw new IllegalStateException("Missing input, mesh or output for sifting recipe " + name);
+        return new SiftingRecipe(input, mesh, List.copyOf(results), processingTime, advancedSifter, waterlogged, requirements);
     }
 
-    public boolean hasRequirement(RecipeRequirementType<?> type) {
-        Optional<IRecipeRequirement> requirement = params.recipeRequirements.stream().filter(iRecipeRequirement -> iRecipeRequirement.getType() == type).findFirst();
-        return requirement.isPresent();
+    public void save(RecipeOutput output) {
+        save(output, "sifting/");
+    }
+
+    public void saveCompat(RecipeOutput output) {
+        if (compatMod == null)
+            throw new IllegalStateException("Missing mod ID for sifting recipe " + name);
+        save(output.withConditions(new ModLoadedCondition(compatMod)), "sifting/compat/");
+    }
+
+    private void save(RecipeOutput output, String path) {
+        var key = ResourceKey.<Recipe<?>>create(Registries.RECIPE, ModConstants.asResource(path + name));
+        var advancement = output.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(key)))
+                .rewards(AdvancementRewards.Builder.recipe(key))
+                .build(ModConstants.asResource("recipes/sifting/" + name));
+        output.accept(key, build(), advancement);
     }
 }

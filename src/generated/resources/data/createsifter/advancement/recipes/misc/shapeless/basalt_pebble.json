@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:shapeless/basalt_pebble"
+        "recipes": "createsifter:shapeless/basalt_pebble"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

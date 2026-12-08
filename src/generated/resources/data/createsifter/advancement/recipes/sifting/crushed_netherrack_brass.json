@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:sifting/crushed_netherrack_brass"
+        "recipes": "createsifter:sifting/crushed_netherrack_brass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,0 +1,115 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client",
+      "presentation": {
+        "group": "Mod Development - Create Sifter",
+        "order": 0
+      },
+      "projectName": "Create Sifter",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@F:\\Project\\createsifter\\build\\moddev\\clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@F:\\Project\\createsifter\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatesifter%%F:\\Project\\createsifter\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\client",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "ClientData",
+      "presentation": {
+        "group": "Mod Development - Create Sifter",
+        "order": 1
+      },
+      "projectName": "Create Sifter",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@F:\\Project\\createsifter\\build\\moddev\\clientDataRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@F:\\Project\\createsifter\\build\\moddev\\clientDataRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatesifter%%F:\\Project\\createsifter\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\client",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Data",
+      "presentation": {
+        "group": "Mod Development - Create Sifter",
+        "order": 2
+      },
+      "projectName": "Create Sifter",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@F:\\Project\\createsifter\\build\\moddev\\dataRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@F:\\Project\\createsifter\\build\\moddev\\dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatesifter%%F:\\Project\\createsifter\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\server",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "GameTestServer",
+      "presentation": {
+        "group": "Mod Development - Create Sifter",
+        "order": 3
+      },
+      "projectName": "Create Sifter",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@F:\\Project\\createsifter\\build\\moddev\\gameTestServerRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@F:\\Project\\createsifter\\build\\moddev\\gameTestServerRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatesifter_gametest%%F:\\Project\\createsifter\\bin\\gameTest"
+      ],
+      "cwd": "${workspaceFolder}\\build\\gameTestServer",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Server",
+      "presentation": {
+        "group": "Mod Development - Create Sifter",
+        "order": 4
+      },
+      "projectName": "Create Sifter",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@F:\\Project\\createsifter\\build\\moddev\\serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@F:\\Project\\createsifter\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatesifter%%F:\\Project\\createsifter\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\server",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}

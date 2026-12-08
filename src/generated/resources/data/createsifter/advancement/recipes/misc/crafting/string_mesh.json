@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createsifter:crafting/string_mesh"
+        "recipes": "createsifter:crafting/string_mesh"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

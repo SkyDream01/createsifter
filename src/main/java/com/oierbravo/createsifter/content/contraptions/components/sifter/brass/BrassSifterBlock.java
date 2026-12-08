@@ -13,8 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.redstone.Orientation;
 
 public class BrassSifterBlock extends AbstractSifterBlock<BrassSifterBlockEntity> {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -28,10 +27,10 @@ public class BrassSifterBlock extends AbstractSifterBlock<BrassSifterBlockEntity
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, Orientation orientation,
                                 boolean isMoving) {
-        super.neighborChanged(state, worldIn, pos, blockIn, fromPos, isMoving);
-        if (worldIn.isClientSide)
+        super.neighborChanged(state, worldIn, pos, blockIn, orientation, isMoving);
+        if (worldIn.isClientSide())
             return;
         if (!worldIn.getBlockTicks()
                 .willTickThisTick(pos, this))

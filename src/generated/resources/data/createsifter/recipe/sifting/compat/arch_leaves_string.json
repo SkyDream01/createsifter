@@ -6,9 +6,7 @@
     }
   ],
   "type": "createsifter:sifting",
-  "input": {
-    "tag": "minecraft:leaves"
-  },
+  "input": "#minecraft:leaves",
   "mesh": {
     "count": 1,
     "id": "createsifter:string_mesh"

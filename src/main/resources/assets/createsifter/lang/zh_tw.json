@@ -6,5 +6,6 @@
   "item.createsifter.custom_mesh": "自訂篩",
   "item.createsifter.string_mesh": "線篩",
   "item.createsifter.zinc_mesh": "錫篩",
-  "createsifter.itemGroup:main": "動力機械：動力篩"
+  "createsifter.itemGroup:main": "動力機械：動力篩",
+  "item.createsifter.sifter": "動力篩"
 }
